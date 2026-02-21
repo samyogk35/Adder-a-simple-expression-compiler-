@@ -1,0 +1,98 @@
+$ cat test/37.snek
+37
+$ make test/37.run
+cargo run -- test/37.snek test/37.s
+nasm -f macho64 test/37.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc --target x86_64-apple-darwin -L runtime/ runtime/start.rs -o test/37.run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running `target/debug/adder test/37.snek test/37.s`
+$ cat test/37.s
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 37
+  ret
+$ ./test/37.run
+37
+
+$ cat test/add.snek
+(add1 (add1 5))
+$ make test/add.run
+cargo run -- test/add.snek test/add.s
+nasm -f macho64 test/add.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc --target x86_64-apple-darwin -L runtime/ runtime/start.rs -o test/add.run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/adder test/add.snek test/add.s`
+$ cat test/add.s
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 5
+  add rax, 1
+  add rax, 1
+  ret
+$ ./test/add.run
+7
+
+$ cat test/sub.snek
+(sub1 5)
+$ make test/sub.run
+cargo run -- test/sub.snek test/sub.s
+nasm -f macho64 test/sub.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc --target x86_64-apple-darwin -L runtime/ runtime/start.rs -o test/sub.run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/adder test/sub.snek test/sub.s`
+$ cat test/sub.s
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 5
+  sub rax, 1
+  ret
+$ ./test/sub.run
+4
+
+$ cat test/neg.snek
+(negate (add1 3))
+$ make test/neg.run
+cargo run -- test/neg.snek test/neg.s
+nasm -f macho64 test/neg.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc --target x86_64-apple-darwin -L runtime/ runtime/start.rs -o test/neg.run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/adder test/neg.snek test/neg.s`
+$ cat test/neg.s
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 3
+  add rax, 1
+  imul rax, -1
+  ret
+$ ./test/neg.run
+-4
+
+$ cat test/complex.snek
+(sub1 (sub1 (add1 73)))
+$ make test/complex.run
+cargo run -- test/complex.snek test/complex.s
+nasm -f macho64 test/complex.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc --target x86_64-apple-darwin -L runtime/ runtime/start.rs -o test/complex.run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/adder test/complex.snek test/complex.s`
+$ cat test/complex.s
+section .text
+global our_code_starts_here
+our_code_starts_here:
+  mov rax, 73
+  add rax, 1
+  sub rax, 1
+  sub rax, 1
+  ret
+$ ./test/complex.run
+72
+
